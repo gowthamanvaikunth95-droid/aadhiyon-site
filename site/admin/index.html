@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Aadhiyon operations workspace · design preview</title>
+<meta name="claude:search" content="A clickable design preview of the Aadhiyon operations workspace for supply-chain traceability: sign in, dashboard, client brands and products, batch records, a stage-by-stage journey editor, evidence review and a mobile field capture screen. Dark green sidebar, mustard highlights, example data only; nothing is saved." />
+<link rel="icon" href="img/logo.png" />
+<style>
+:root{color-scheme:light;--charcoal:#202721;--mustard:#f5d66c;--mustard-soft:#fdf3cf;--forest:#224f40;--forest-soft:#e9f0ea;--cream:#faf8f1;--panel:#f3f3ee;--white:#fff;--line:#e4e1d6;--muted:#5b615c;--radius:14px;--font:Arial,"Helvetica Neue",Helvetica,"Liberation Sans",sans-serif}
+*,:before,:after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--charcoal);font:16px/1.55 var(--font)}
+img{max-width:100%;display:block;height:auto}
+a{color:inherit}
+h1,h2,h3{margin:0 0 .4em;line-height:1.1;letter-spacing:-.01em}
+h1{font-size:clamp(28px,3vw,36px)}h2{font-size:22px}h3{font-size:17px}
+p{margin:0 0 1em}
+:focus-visible{outline:3px solid var(--forest);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.topbar{background:var(--mustard);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.topbar div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:7px clamp(16px,3vw,40px)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--forest);margin-bottom:10px}
+.muted{color:var(--muted)}.small{font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:var(--white);font:700 15px var(--font);color:var(--charcoal);text-decoration:none;cursor:pointer}
+.btn:after{content:"→"}.btn.noarrow:after{content:none}
+.btn.dark{background:var(--forest);border-color:var(--forest);color:#fff}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.pill{display:inline-block;white-space:nowrap;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:700}
+.pill:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.pill.pub{background:var(--forest-soft);color:var(--forest)}
+.pill.rev{background:var(--mustard-soft);color:#6a5310}
+.pill.draft{background:#eeece6;color:#4b4a44}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.note{background:var(--forest-soft);border-radius:10px;padding:14px 16px;font-size:14px}
+.warn{background:var(--mustard-soft);border:1px solid #efdf9f;border-radius:8px;padding:10px 14px;font-size:13px}
+.notice{min-height:1.4em;font-size:14px;margin-top:10px}
+.notice:empty{display:none}
+.notice{background:var(--mustard-soft);border-radius:8px;padding:10px 14px}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+input,textarea,select{width:100%;font:15px var(--font);padding:11px 12px;border:1px solid #cfcbbd;border-radius:8px;background:var(--white);color:var(--charcoal)}
+textarea{min-height:84px;resize:vertical}
+input[readonly]{background:#fbfaf6}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;background:#f5f4ef;padding:12px}
+td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+td b{display:block}td small{color:var(--muted);font-size:12px}
+.tablewrap{overflow-x:auto}
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.g-main{grid-template-columns:1.6fr 1fr}
+/* sign-in */
+.pubhead{background:var(--white);border-bottom:1px solid var(--line)}
+.pubhead div{display:flex;align-items:center;gap:12px;min-height:76px;padding:0 clamp(16px,4vw,48px)}
+.brandmark{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brandmark img{width:44px;height:47px;object-fit:contain}
+.brandmark b{display:block;font-size:21px;letter-spacing:.08em}
+.brandmark small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.signin{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 106px);background:var(--cream)}
+.signin .left{background:var(--forest);color:#fff;padding:clamp(28px,5vw,64px)}
+.signin .left .eyebrow{color:var(--mustard)}
+.signin .left h1{font-size:clamp(36px,4.4vw,52px)}
+.signin .left p{color:#dce7e0;max-width:46ch}
+.signin .right{padding:clamp(28px,5vw,64px);max-width:560px}
+.figure{position:relative;border-radius:12px;overflow:hidden;margin-top:28px}
+.figure span{position:absolute;bottom:8px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000}
+.figure .l{left:12px}.figure .r{right:12px}
+.field{margin-bottom:18px}
+/* shell */
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 30px)}
+.side{background:var(--charcoal);color:#e8ebe6;padding:22px 16px;display:flex;flex-direction:column}
+.side .brandmark{color:#fff;margin-bottom:28px}
+.side .brandmark img{width:40px;height:40px;background:#fff;border-radius:8px;padding:3px}
+.side .brandmark b{font-size:16px}.side .brandmark small{color:#c9cfc8;text-transform:none;letter-spacing:0;font-size:11px}
+.side h4{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a8b0a7;margin:18px 10px 8px;font-weight:400}
+.side a,.side span.off{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:14px;margin-bottom:2px}
+.side a:hover{background:#2e3830}
+.side a[aria-current=page]{background:#e9c75a;color:var(--charcoal);font-weight:700}
+.side span.off{color:#8d958c;cursor:default}
+.side span.off em{font-style:normal;font-size:10px;margin-left:auto;border:1px solid #4b544a;border-radius:4px;padding:0 5px}
+.side .foot{margin-top:auto;border-top:1px solid #3a443b;padding:16px 10px 0;font-size:12px;color:#c9cfc8}
+.mainarea{display:flex;flex-direction:column}
+.bar{background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:14px clamp(16px,3vw,32px);font-size:13px}
+.bar .who{margin-left:auto;display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--mustard-soft);display:grid;place-items:center;font-weight:700;font-size:12px}
+.content{padding:clamp(18px,3vw,32px);display:grid;gap:22px;align-content:start}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.stat b{font-size:34px;display:block;margin:8px 0 2px}
+.stat span{font-size:13px;color:var(--muted)}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;justify-content:space-between}
+.list li:last-child{border-bottom:0}
+.timeline li{justify-content:flex-start;border:0;padding:8px 0}
+.timeline li:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--forest);margin-top:6px;flex:none}
+.brandcard .logo{height:70px;display:flex;align-items:center;gap:16px}
+.brandcard .logo img{width:84px}
+.brandcard .nums{display:flex;gap:34px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.brandcard .nums b{font-size:22px;display:block}
+.brandcard .row{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.wordmark{text-align:center;font-family:Georgia,"Times New Roman",serif;line-height:1;width:84px}
+.wordmark b{font-size:20px;font-weight:400;display:block}
+.wordmark i{letter-spacing:.25em;margin-top:4px;font-size:9px;font-style:normal;display:block}
+.search{display:flex;gap:12px;flex-wrap:wrap}
+.search input{flex:1 1 260px}
+.search select{flex:0 1 190px;width:auto}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;padding:10px 0;font:700 14px var(--font);cursor:pointer;color:var(--charcoal);white-space:nowrap}
+.tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--mustard)}
+.editor{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:start}
+.stages{list-style:none;margin:0 0 14px;padding:0;counter-reset:s}
+.stages li button{width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;font:14px var(--font);cursor:pointer;color:var(--charcoal);counter-increment:s;display:flex;gap:8px}
+.stages li button:before{content:counter(s,decimal-leading-zero);color:var(--muted);font-size:12px;padding-top:1px}
+.stages li button[aria-current=true]{background:var(--forest-soft);color:var(--forest);font-weight:700}
+.drop{border:1.5px dashed #bdb9aa;border-radius:10px;padding:26px;text-align:center;font-size:14px;background:#fbfaf6}
+.file{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:14px}
+.file small{display:block;color:var(--muted);font-size:12px}
+.linkbtn{background:none;border:0;font:13px var(--font);cursor:pointer;color:var(--charcoal);text-decoration:underline;padding:2px 4px}
+.checks{list-style:none;padding:0;margin:0 0 18px;font-size:14px}
+.checks li{padding:7px 0}.checks li:before{content:"✓";margin-right:10px;color:var(--forest)}
+.kv{width:100%}.kv td{padding:11px 0}.kv td:first-child{color:var(--muted);width:42%}
+/* capture (mobile) */
+.phone{max-width:430px;margin:0 auto;background:var(--panel);min-height:100vh}
+.phone .ph{background:var(--forest);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;font-weight:700;letter-spacing:.04em}
+.phone .ph a{color:#fff;text-decoration:none}
+.phone .body{padding:22px 22px 40px;display:grid;gap:18px}
+.phone .meta{background:var(--forest-soft);border-radius:10px;padding:14px 16px;font-size:14px}
+.phone .meta div{display:flex;justify-content:space-between;padding:3px 0}
+[hidden]{display:none!important}
+@media (max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g3,.g-main{grid-template-columns:1fr}.editor{grid-template-columns:1fr}}
+@media (max-width:760px){.shell{grid-template-columns:1fr}.side{padding:14px}.side nav{display:flex;flex-wrap:wrap;gap:4px}.side h4,.side .foot{display:none}.side .brandmark{margin-bottom:10px}.signin{grid-template-columns:1fr}.g4,.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar"><div><span data-strip>Private / operations</span><span>Design preview · example data · nothing is saved</span></div></div>
+
+<!-- SIGN IN (p11) -->
+<section data-route="signin" hidden>
+  <header class="pubhead"><div><a class="brandmark" href="#signin"><img src="img/logo.png" alt="" width="44" height="47"><span><b>AADHIYON</b><small>Every journey. Accounted for.</small></span></a></div></header>
+  <div class="signin">
+    <div class="left">
+      <div class="eyebrow">Aadhiyon / Operations</div>
+      <h1>Every record starts with good evidence.</h1>
+      <p>Manage inspection visits, batch journeys and the evidence your consumers can see.</p>
+      <div class="figure"><img src="img/inspection.jpg" alt="Illustrative photograph of an inspection executive photographing sealed rice packs on a packing line" width="1076" height="596"><span class="l">Illustrative inspection photograph</span><span class="r">CONCEPT IMAGE</span></div>
+    </div>
+    <div class="right">
+      <div class="eyebrow">Secure admin access</div>
+      <h1>Welcome back.</h1>
+      <p class="small">Sign in to the Aadhiyon operations workspace.</p>
+      <div class="warn" style="margin-bottom:18px">Design preview: these fields are disabled and nothing you type is collected. The button only opens the example dashboard.</div>
+      <div class="field"><label for="si-email">Email address</label><input id="si-email" type="email" value="admin@example.com" disabled></div>
+      <div class="field"><label for="si-pass">Password</label><input id="si-pass" type="text" value="•••••••••••••" disabled></div>
+      <p class="small">Keep this device signed out on shared computers.</p>
+      <a class="btn dark" href="#dashboard">Continue to verification</a>
+      <p style="margin-top:16px"><span class="small" style="text-decoration:underline">Forgot your password?</span></p>
+      <div class="note">A second authentication step protects your workspace. Only authorised team members can access unpublished records.</div>
+      <p class="small" style="margin-top:14px">Live sign-in must enforce authentication and MFA on the server.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WORKSPACE SHELL -->
+<div class="shell" data-shell hidden>
+  <aside class="side">
+    <a class="brandmark" href="#dashboard"><img src="img/logo.png" alt="" width="40" height="40"><span><b>AADHIYON</b><small>Operations workspace</small></span></a>
+    <nav aria-label="Workspace">
+      <h4>Workspace</h4>
+      <a href="#dashboard" data-nav="dashboard">Overview</a>
+      <a href="#brands" data-nav="brands">Brands &amp; products</a>
+      <a href="#batches" data-nav="batches editor">Batches</a>
+      <a href="#capture" data-nav="capture">Inspections</a>
+      <a href="#review" data-nav="review">Evidence &amp; reviews</a>
+      <span class="off">QR links <em>Later</em></span>
+      <span class="off">Activity &amp; audit <em>Later</em></span>
+      <h4>Administration</h4>
+      <span class="off">Team &amp; permissions <em>Later</em></span>
+      <span class="off">Settings <em>Later</em></span>
+      <a href="#signin">Sign out</a>
+    </nav>
+    <div class="foot">Preview workspace<br>All operational data is illustrative.</div>
+  </aside>
+  <div class="mainarea">
+    <div class="bar"><span data-crumb>Workspace / Overview</span><span class="who"><span class="avatar" aria-hidden="true">AA</span>Aadhiyon Admin</span></div>
+
+    <!-- DASHBOARD (p12) -->
+    <main class="content" data-route="dashboard" hidden>
+      <div class="head"><div><h1>Your traceability workspace.</h1><p class="small">An overview of brands, evidence and inspection activity.</p></div><a class="btn dark" href="#editor">Create batch</a></div>
+      <div class="grid g4">
+        <div class="card stat"><span>Participating brands</span><b>3</b><span>Includes two concept clients</span></div>
+        <div class="card stat"><span>Published batches</span><b>24</b><span>Example workspace totals</span></div>
+        <div class="card stat"><span>Awaiting review</span><b>07</b><span>Evidence and batch submissions</span></div>
+        <div class="card stat"><span>Planned visits</span><b>04</b><span>Upcoming inspection assignments</span></div>
+      </div>
+      <div class="grid g-main">
+        <div class="card"><div class="head"><h2>Recent batches</h2><a href="#batches" class="small">View all ↗</a></div>
+          <div class="tablewrap"><table><thead><tr><th>Brand / product</th><th>Batch code</th><th>Status</th><th><span class="sr">Action</span></th></tr></thead><tbody>
+            <tr><td><b>1947 Origins</b><small>Sona Masuri Rice</small></td><td>DEMO-26001</td><td><span class="pill pub">Published</span></td><td><a href="#editor">Open ↗</a></td></tr>
+            <tr><td><b>Morrow Pantry</b><small>Red Lentils</small></td><td>MP-DEMO-02</td><td><span class="pill rev">Review pending</span></td><td><a href="#editor">Open ↗</a></td></tr>
+            <tr><td><b>Nila Grove</b><small>Coconut Powder</small></td><td>NG-DEMO-03</td><td><span class="pill draft">Draft</span></td><td><a href="#editor">Open ↗</a></td></tr>
+          </tbody></table></div>
+          <div class="note" style="margin-top:16px">Public records change only when a new version is approved and published.</div>
+        </div>
+        <div class="card"><h2>Needs your attention</h2><ul class="list">
+          <li><span><b>2 certificates need renewal</b><br><span class="small">Review facility evidence before expiry.</span></span></li>
+          <li><span><b>Packing visit ready for review</b><br><span class="small">INS-026 · 1947 Origins · Example</span></span><a href="#review" class="small">Open ↗</a></li>
+          <li><span><b>3 records need redaction</b><br><span class="small">Approve the public copies before publishing.</span></span></li>
+        </ul></div>
+      </div>
+      <div class="grid g2">
+        <div class="card"><div class="head"><h2>Upcoming inspection visits</h2><span class="pill draft">4 scheduled</span></div><ul class="list">
+          <li><span><b>Manufacturing &amp; packing</b><br><span class="small">1947 Origins · Example facility</span></span><span class="small">24 Oct</span></li>
+          <li><span><b>Dispatch documentation</b><br><span class="small">Morrow Pantry · Concept client</span></span><span class="small">25 Oct</span></li>
+        </ul><a href="#capture"><b>Open executive capture view ↗</b></a></div>
+        <div class="card"><h2>Publication activity</h2><ul class="list timeline">
+          <li><span><b>DEMO-26001 published · v2</b><br><span class="small">22 Oct · Approved evidence and stage notes</span></span></li>
+          <li><span><b>Inspection INS-026 submitted</b><br><span class="small">21 Oct · Photos, visit notes and files</span></span></li>
+          <li><span><b>New brand workspace created</b><br><span class="small">20 Oct · Nila Grove · Concept client</span></span></li>
+        </ul></div>
+      </div>
+    </main>
+
+    <!-- BRANDS & PRODUCTS (p13) -->
+    <main class="content" data-route="brands" hidden>
+      <div class="head"><div><h1>Client brands &amp; products.</h1><p class="small">Manage participating brands and the products they trace.</p></div><button class="btn dark" type="button" data-demo="Adding a client brand needs the back end. Nothing was created.">Add client brand</button></div>
+      <div class="search"><label for="pf" class="sr">Search brand, product or SKU</label><input id="pf" type="search" placeholder="Search brand, product or SKU" data-filter="#ptable tbody tr"></div>
+      <p class="notice" data-notice></p>
+      <div class="grid g3">
+        <div class="card brandcard"><div class="logo"><img src="img/1947-origins.png" alt="1947 Origins logo" width="167" height="138"><span><b>1947 Origins</b><br><span class="small">Indian food &amp; pantry staples</span></span></div><div class="nums"><span><b>04</b><span class="small">Products</span></span><span><b>08</b><span class="small">Example batches</span></span></div><div class="row"><span class="pill pub">Directory visible</span><a class="btn" href="#batches">Manage</a></div></div>
+        <div class="card brandcard"><div class="logo"><div class="wordmark" style="color:#7a3b2a" role="img" aria-label="Morrow Pantry wordmark (concept)"><b>Morrow</b><i>PANTRY</i></div><span><b>Morrow Pantry</b><br><span class="small">Everyday grains &amp; pulses · Concept client</span></span></div><div class="nums"><span><b>04</b><span class="small">Products</span></span><span><b>08</b><span class="small">Example batches</span></span></div><div class="row"><span class="pill pub">Directory visible</span><a class="btn" href="#batches">Manage</a></div></div>
+        <div class="card brandcard"><div class="logo"><div class="wordmark" style="color:#224F40" role="img" aria-label="Nila Grove wordmark (concept)"><b>NILA</b><i>GROVE</i></div><span><b>Nila Grove</b><br><span class="small">Coconut &amp; plant-based foods · Concept client</span></span></div><div class="nums"><span><b>04</b><span class="small">Products</span></span><span><b>08</b><span class="small">Example batches</span></span></div><div class="row"><span class="pill pub">Directory visible</span><a class="btn" href="#batches">Manage</a></div></div>
+      </div>
+      <div class="card"><div class="head"><div><h2>Product catalogue</h2><p class="small">Products belong to a client brand; batches belong to a product.</p></div><button class="btn" type="button" data-demo="Adding a product needs the back end. Nothing was created.">Add product</button></div>
+        <div class="tablewrap"><table id="ptable"><thead><tr><th>Product</th><th>Brand</th><th>SKU</th><th>Pack size</th><th>State</th></tr></thead><tbody>
+          <tr><td><b>Sona Masuri Raw Rice</b></td><td>1947 Origins</td><td>1947-SMR-10</td><td>10 kg</td><td><span class="pill pub">Active</span></td></tr>
+          <tr><td><b>Sona Masuri Raw Rice</b></td><td>1947 Origins</td><td>1947-SMR-01</td><td>1 kg</td><td><span class="pill pub">Active</span></td></tr>
+          <tr><td><b>Red Lentils</b></td><td>Morrow Pantry</td><td>MP-RL-01</td><td>1 kg</td><td><span class="pill pub">Active</span></td></tr>
+          <tr><td><b>Coconut Powder</b></td><td>Nila Grove</td><td>NG-CP-01</td><td>200 g</td><td><span class="pill pub">Active</span></td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="note"><b>Brand settings</b><br>Logo · display name · subscription status · directory visibility · public contact · product catalogue. Removing a brand from the directory must not break QR links already printed on packs.</div>
+    </main>
+
+    <!-- BATCH RECORDS (p14) -->
+    <main class="content" data-route="batches" hidden>
+      <div class="head"><div><h1>Batch records.</h1><p class="small">Find, review and manage product-specific traceability.</p></div><a class="btn dark" href="#editor">Create batch</a></div>
+      <div class="search">
+        <label for="bf" class="sr">Search batch code, product or brand</label><input id="bf" type="search" placeholder="Search batch code, product or brand" data-batch-q>
+        <label for="bb" class="sr">Brand</label><select id="bb" data-batch-brand><option value="">All brands</option><option>1947 Origins</option><option>Morrow Pantry</option><option>Nila Grove</option></select>
+        <label for="bs" class="sr">Status</label><select id="bs" data-batch-state><option value="">All statuses</option><option>Published</option><option>Under review</option><option>Draft</option></select>
+      </div>
+      <div class="card"><div class="tablewrap"><table id="btable"><thead><tr><th>Batch / product</th><th>Brand</th><th>Evidence</th><th>State</th><th>Updated</th><th><span class="sr">Action</span></th></tr></thead><tbody>
+        <tr data-brand="1947 Origins" data-state="Published"><td><b>DEMO-26001</b><small>Sona Masuri Raw Rice · 10 kg</small></td><td>1947 Origins</td><td>12 approved</td><td><span class="pill pub">Published</span></td><td>22 Oct 2026</td><td><a href="#editor">Edit ↗</a></td></tr>
+        <tr data-brand="1947 Origins" data-state="Under review"><td><b>DEMO-26002</b><small>Sona Masuri Raw Rice · 1 kg</small></td><td>1947 Origins</td><td>4 pending</td><td><span class="pill rev">Under review</span></td><td>22 Oct 2026</td><td><a href="#editor">Edit ↗</a></td></tr>
+        <tr data-brand="Morrow Pantry" data-state="Under review"><td><b>MP-DEMO-02</b><small>Red Lentils · 1 kg</small></td><td>Morrow Pantry</td><td>3 pending</td><td><span class="pill rev">Under review</span></td><td>22 Oct 2026</td><td><a href="#editor">Edit ↗</a></td></tr>
+        <tr data-brand="Nila Grove" data-state="Draft"><td><b>NG-DEMO-03</b><small>Coconut Powder · 200 g</small></td><td>Nila Grove</td><td>0 uploaded</td><td><span class="pill draft">Draft</span></td><td>22 Oct 2026</td><td><a href="#editor">Edit ↗</a></td></tr>
+      </tbody></table></div>
+        <p class="small" style="margin:14px 0 0" data-batch-count>Showing 4 example records</p>
+      </div>
+      <div class="grid g3">
+        <div class="card"><h3>Start from a template</h3><p class="small">Reuse a journey structure; confirm every date and evidence association for the new batch.</p></div>
+        <div class="card"><h3>Review before publishing</h3><p class="small">Draft edits stay private until an authorised reviewer approves publication.</p></div>
+        <div class="card"><h3>Keep QR links stable</h3><p class="small">Archive or withdraw with a clear notice, while preserving the printed link.</p></div>
+      </div>
+    </main>
+
+    <!-- JOURNEY EDITOR (p15) -->
+    <main class="content" data-route="editor" hidden>
+      <div class="head"><div><h1>Edit batch / DEMO-26001</h1><p class="small">1947 Origins · Sona Masuri Raw Rice · 10 kg</p></div><button class="btn" type="button" data-tabjump="ed-preview">Preview public page</button></div>
+      <div class="warn">Editing draft v3. Published v2 remains visible until this revision is approved.</div>
+      <div class="tabs" role="tablist" aria-label="Batch editor">
+        <button role="tab" id="t-stages" aria-controls="ed-stages" aria-selected="true">Supply-chain stages</button>
+        <button role="tab" id="t-product" aria-controls="ed-product" aria-selected="false" tabindex="-1">Product &amp; batch</button>
+        <button role="tab" id="t-preview" aria-controls="ed-preview" aria-selected="false" tabindex="-1">Preview</button>
+        <button role="tab" id="t-history" aria-controls="ed-history" aria-selected="false" tabindex="-1">Version history</button>
+      </div>
+      <div role="tabpanel" id="ed-stages" aria-labelledby="t-stages">
+        <div class="editor">
+          <div class="card"><div class="eyebrow">Stage order</div><ol class="stages" data-stages></ol>
+            <button class="btn noarrow" type="button" data-add-stage style="width:100%;justify-content:center">+ Add custom stage</button>
+            <p class="small" style="margin-top:12px">Use move up / move down to reorder.</p></div>
+          <div class="card">
+            <div class="head"><h2 data-stage-title>Manufacturing &amp; packing</h2><span><button class="linkbtn" type="button" data-move="-1">Move up ↑</button><button class="linkbtn" type="button" data-move="1">Move down ↓</button> · <button class="linkbtn" type="button" data-remove>Remove</button></span></div>
+            <div class="grid g2">
+              <div><label for="st-label">Stage label</label><input id="st-label" data-f="label"></div>
+              <div><label for="st-type">Stage type</label><select id="st-type" data-f="type"><option>Sourcing</option><option>Manufacturing</option><option>Testing</option><option>Export</option><option>Import</option><option>Distribution</option><option>Trading</option><option>Custom</option></select></div>
+              <div><label for="st-org">Organisation</label><input id="st-org" data-f="org"></div>
+              <div><label for="st-fac">Facility / location</label><input id="st-fac" data-f="facility"></div>
+              <div><label for="st-ref">Visit reference</label><input id="st-ref" data-f="ref"></div>
+              <div><label for="st-date">Activity date</label><input id="st-date" data-f="date"></div>
+            </div>
+            <div style="margin-top:16px"><label for="st-desc">Consumer-facing stage description</label><textarea id="st-desc" data-f="desc"></textarea></div>
+            <div class="head" style="margin-top:22px"><h3>Stage evidence</h3><span class="pill pub" data-filecount>2 selected files</span></div>
+            <div class="drop">⇪<br><b>Drop photos, videos or PDFs here</b><br><span class="small">Uploads are off in this preview. Originals are private until reviewed.</span></div>
+            <div data-files></div>
+            <div class="head" style="margin-top:18px;align-items:center"><span><label style="margin-bottom:4px">Stage visibility</label><span class="pill pub">Public after approval</span></span><button class="btn" type="button" data-demo="Draft kept in this browser tab only. Nothing was saved to a server.">Save draft</button></div>
+          </div>
+        </div>
+      </div>
+      <div role="tabpanel" id="ed-product" aria-labelledby="t-product" hidden>
+        <div class="card"><div class="grid g2">
+          <div><label for="pb1">Brand</label><input id="pb1" value="1947 Origins" readonly></div>
+          <div><label for="pb2">Product</label><input id="pb2" value="Sona Masuri Raw Rice · 10 kg" readonly></div>
+          <div><label for="pb3">Batch code (exact, as printed)</label><input id="pb3" value="DEMO-26001" readonly></div>
+          <div><label for="pb4">Lifecycle status</label><input id="pb4" value="Published v2 · Draft v3 in progress" readonly></div>
+        </div><p class="small" style="margin-top:14px">Example values. Dates, origin and identifiers are added here in the live system.</p></div>
+      </div>
+      <div role="tabpanel" id="ed-preview" aria-labelledby="t-preview" hidden>
+        <div class="card"><div class="eyebrow">Consumer view · draft v3</div><h2>Sona Masuri Raw Rice · DEMO-26001</h2><ol data-preview style="padding-left:20px;margin:0"></ol><p class="small" style="margin-top:14px">Draft preview. Consumers keep seeing published v2 until this revision is approved.</p></div>
+      </div>
+      <div role="tabpanel" id="ed-history" aria-labelledby="t-history" hidden>
+        <div class="card"><ul class="list timeline">
+          <li><span><b>v3 · Draft</b><br><span class="small">In progress · Aadhiyon Admin · example</span></span></li>
+          <li><span><b>v2 · Published</b><br><span class="small">22 Oct 2026 · Approved evidence and stage notes · example</span></span></li>
+          <li><span><b>v1 · Published</b><br><span class="small">Superseded · retained internally · example</span></span></li>
+        </ul></div>
+      </div>
+      <p class="notice" data-notice></p>
+      <div class="head" style="align-items:center"><p class="small" style="margin:0">Published changes require a reason and retain prior version history.</p><button class="btn dark" type="button" data-demo="Preview only: the revision was not submitted. Review and publishing need the back end.">Submit for review</button></div>
+    </main>
+
+    <!-- EVIDENCE REVIEW (p16) -->
+    <main class="content" data-route="review" hidden>
+      <div class="head"><div><h1>Evidence review.</h1><p class="small">Make a clear, scoped decision before any record goes public.</p></div><a class="btn" href="#dashboard">Back to queue</a></div>
+      <p><span class="pill rev">Review queue · 7 items</span> <span class="small">EV-DEMO-014 / Manufacturing &amp; packing</span></p>
+      <div class="grid g2" style="align-items:start">
+        <div class="grid">
+          <div class="card">
+            <div class="figure" style="margin-top:0"><img src="img/inspection.jpg" alt="Illustrative photograph of the packing line during the documented visit" width="1076" height="596"><span class="l">Illustrative inspection photograph</span><span class="r">CONCEPT IMAGE</span></div>
+            <div class="head" style="margin-top:16px"><h2>Packing-line capture</h2><span class="pill pub">Photo</span></div>
+            <p class="small">DEMO-26001 · INS-026 · Captured by an assigned executive</p>
+            <div class="grid g2"><div class="file"><span>▤</span><span><b>Original</b><small>Private · read-only</small></span></div><div class="file"><span>▤</span><span><b>Public derivative</b><small>Approved crop · metadata policy</small></span></div></div>
+          </div>
+          <div class="card"><h2>Evidence provenance</h2><table class="kv"><tbody>
+            <tr><td>Capture time</td><td>01 Oct 2026 · 10:42 IST · demo</td></tr>
+            <tr><td>Location source</td><td>Device-reported · demo</td></tr>
+            <tr><td>Uploader</td><td>Assigned inspection executive</td></tr>
+            <tr><td>Upload integrity</td><td>Checksum stored on ingestion</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Review decision</div><h2>Check before publishing.</h2>
+          <p class="small">Verify the scope and public version of this evidence.</p>
+          <ul class="checks"><li>Correct brand, product and batch</li><li>Facility and stage association checked</li><li>Capture context and visit assignment reviewed</li><li>Sensitive details removed from public copy</li><li>Caption describes only what is evidenced</li></ul>
+          <label for="rv-scope">Review scope</label><textarea id="rv-scope">Visit record and batch association reviewed. The image shows the packing operation during the documented visit.</textarea>
+          <p style="margin:16px 0 6px"><b>Public status</b></p><span class="pill pub">On-site recorded</span>
+          <div style="margin-top:16px"><label for="rv-note">Decision note</label><textarea id="rv-note">Approved for the stated scope. This is not continuous monitoring or an independent laboratory test.</textarea></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><button class="btn dark" type="button" data-demo="Preview only: no approval was recorded. The live system records reviewer, timestamp, scope and evidence version.">Approve</button><button class="btn" type="button" data-demo="Preview only: no change request was sent.">Request changes</button></div>
+          <p class="notice" data-notice></p>
+          <p class="small" style="margin-top:14px">Approval is recorded with reviewer, timestamp, scope and evidence version.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- EXECUTIVE CAPTURE (p17) -->
+<section data-route="capture" hidden>
+  <div class="phone">
+    <div class="ph"><a href="#dashboard">← AADHIYON / FIELD</a><span aria-hidden="true">◎</span></div>
+    <div class="body">
+      <div><div class="eyebrow">Assigned visit / INS-026</div><h1>Manufacturing &amp; packing</h1><p class="small" style="margin:0">1947 Origins · DEMO-26001<br>Example rice mill · Tamil Nadu, India</p></div>
+      <div style="display:flex;justify-content:space-between"><span class="pill pub">Visit in progress</span><span class="pill draft">Online</span></div>
+      <div class="figure" style="margin:0"><img src="img/inspection.jpg" alt="Illustrative capture preview of the packing line" width="1076" height="596"><span class="l">Capture preview · illustrative</span><span class="r">CONCEPT IMAGE</span></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn dark" type="button" data-demo="Camera is not connected in this preview.">Take photo</button><button class="btn" type="button" data-demo="Camera is not connected in this preview.">Record video</button></div>
+      <div class="meta"><div><span>Capture time</span><b>10:42 IST · demo</b></div><div><span>Location permission</span><b>Allowed · demo</b></div><p class="small" style="margin:6px 0 0">Record device location and accuracy. Manual location entries remain labelled as supplied.</p></div>
+      <div><label for="cp-what">What does this show?</label><input id="cp-what" value="Packing line and batch-code application"></div>
+      <div><label for="cp-note">Visit note</label><textarea id="cp-note">Sealed packs observed on the conveyor during the scheduled visit.</textarea></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="small">Visibility</span><span class="pill rev">Private until reviewed</span></div>
+      <div><button class="btn dark" type="button" data-demo="Preview only: nothing was uploaded or submitted.">Save &amp; submit evidence</button><p class="notice" data-notice></p></div>
+      <p class="small">Photos and videos are sent for review. Executives cannot publish directly from this screen.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+  const crumbs={dashboard:'Workspace / Overview',brands:'Workspace / Brands & products',batches:'Workspace / Batches',editor:'Workspace / Batches / DEMO-26001',review:'Workspace / Evidence & reviews'};
+  const titles={signin:'Sign in',dashboard:'Overview',brands:'Brands & products',batches:'Batch records',editor:'Edit batch DEMO-26001',review:'Evidence review',capture:'Field capture'};
+  function show(){
+    let id=location.hash.slice(1)||'signin';
+    if(!$('[data-route="'+id+'"]')) id='signin';
+    $$('[data-route]').forEach(s=>s.hidden=s.dataset.route!==id);
+    const inShell=!!crumbs[id];
+    $('[data-shell]').hidden=!inShell;
+    $('[data-strip]').textContent=id==='capture'?'Sample inspection':(id==='signin'?'On the ground. On the record.':'Private / operations');
+    if(inShell){$('[data-crumb]').textContent=crumbs[id];$$('.side a[data-nav]').forEach(a=>a.dataset.nav.split(' ').includes(id)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));}
+    $$('[data-notice]').forEach(n=>n.textContent='');
+    document.title='Aadhiyon · '+titles[id]+' · design preview';
+    window.scrollTo(0,0);
+  }
+  addEventListener('hashchange',show);
+  // demo-only buttons: say plainly that nothing happened
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(!b)return;const scope=b.closest('[data-route]');const n=scope&&$('[data-notice]',scope);if(n)n.textContent=b.dataset.demo;});
+  // product filter
+  $$('[data-filter]').forEach(inp=>inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase();$$(inp.dataset.filter).forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q));}));
+  // batch filter
+  function fb(){const q=$('[data-batch-q]').value.trim().toLowerCase(),b=$('[data-batch-brand]').value,s=$('[data-batch-state]').value;let n=0;$$('#btable tbody tr').forEach(r=>{const ok=(!q||r.textContent.toLowerCase().includes(q))&&(!b||r.dataset.brand===b)&&(!s||r.dataset.state===s);r.hidden=!ok;if(ok)n++;});$('[data-batch-count]').textContent=n?('Showing '+n+' example record'+(n>1?'s':'')):'No example records match these filters.';}
+  ['[data-batch-q]','[data-batch-brand]','[data-batch-state]'].forEach(s=>$(s).addEventListener('input',fb));
+  // tabs
+  const tabs=$$('[role=tab]');
+  function sel(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$('#'+x.getAttribute('aria-controls')).hidden=!on;});if(t.id==='t-preview')renderPreview();}
+  tabs.forEach((t,i)=>{t.addEventListener('click',()=>sel(t));t.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();sel(n);});});
+  $('[data-tabjump]').addEventListener('click',()=>sel($('#t-preview')));
+  // stage editor (in-memory demo)
+  const S=[
+    {label:'Sourcing',type:'Sourcing',org:'Example farmer group',facility:'Tamil Nadu, India',ref:'',date:'',desc:'',files:[]},
+    {label:'Manufacturing & packing',type:'Manufacturing',org:'Example rice mill',facility:'Tamil Nadu, India',ref:'INS-026',date:'01 Oct 2026',desc:'Our inspection executive documented the packing line and batch-code application at the facility.',files:[['Packing-line capture.jpg','Photo · INS-026 · Public copy approved'],['Manufacturer-licence.pdf','PDF · Original private · Redaction required']]},
+    {label:'Laboratory testing',type:'Testing',org:'',facility:'',ref:'',date:'',desc:'',files:[]},
+    {label:'Export & dispatch',type:'Export',org:'',facility:'',ref:'',date:'',desc:'',files:[]},
+    {label:'Import & receipt',type:'Import',org:'',facility:'',ref:'',date:'',desc:'',files:[]},
+    {label:'Distribution',type:'Distribution',org:'',facility:'',ref:'',date:'',desc:'',files:[]}
+  ];
+  let cur=1;
+  const list=$('[data-stages]');
+  function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+  function draw(){
+    list.innerHTML=S.map((s,i)=>'<li><button type="button" data-i="'+i+'"'+(i===cur?' aria-current="true"':'')+'>'+esc(s.label||'Untitled stage')+'</button></li>').join('');
+    const s=S[cur];
+    $('[data-stage-title]').textContent=s?(s.label||'Untitled stage'):'No stages';
+    $$('[data-f]').forEach(f=>{f.value=s?s[f.dataset.f]:'';f.disabled=!s;});
+    $('[data-files]').innerHTML=s?s.files.map(f=>'<div class="file"><span>▤</span><span><b>'+esc(f[0])+'</b><small>'+esc(f[1])+'</small></span></div>').join(''):'';
+    $('[data-filecount]').textContent=(s?s.files.length:0)+' selected files';
+  }
+  list.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){cur=+b.dataset.i;draw();}});
+  $$('[data-f]').forEach(f=>f.addEventListener('input',()=>{if(!S[cur])return;S[cur][f.dataset.f]=f.value;if(f.dataset.f==='label'){$('[data-stage-title]').textContent=f.value||'Untitled stage';list.querySelector('[data-i="'+cur+'"]').textContent=f.value||'Untitled stage';}}));
+  $$('[data-move]').forEach(b=>b.addEventListener('click',()=>{const j=cur+(+b.dataset.move);if(j<0||j>=S.length)return;[S[cur],S[j]]=[S[j],S[cur]];cur=j;draw();}));
+  $('[data-remove]').addEventListener('click',()=>{if(!S.length)return;S.splice(cur,1);cur=Math.max(0,Math.min(cur,S.length-1));draw();});
+  $('[data-add-stage]').addEventListener('click',()=>{S.push({label:'Custom stage',type:'Custom',org:'',facility:'',ref:'',date:'',desc:'',files:[]});cur=S.length-1;draw();$('#st-label').focus();});
+  function renderPreview(){$('[data-preview]').innerHTML=S.map(s=>'<li style="margin-bottom:8px"><b>'+esc(s.label||'Untitled stage')+'</b>'+(s.org||s.facility?'<br><span class="small">'+esc([s.org,s.facility].filter(Boolean).join(' · '))+'</span>':'')+(s.desc?'<br>'+esc(s.desc):'')+'</li>').join('');}
+  draw();show();
+})();
+</script>
+</body>
+</html>
