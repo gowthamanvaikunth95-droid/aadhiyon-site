@@ -49,7 +49,7 @@ page = head + body
 page = re.sub(r'href="#([a-z0-9-]+)"', fix, page)
 page = page.replace('href="/#home--main"', 'href="#main"')
 page = page.replace('src="img/', 'src="/img/').replace('href="img/', 'href="/img/')
-page = page.replace('<title>Aadhiyon website preview</title>', '<title>Aadhiyon · We follow the product. You see the proof.</title>\n<meta name="aadhiyon-api" content="https://aadhiyon-admin.kiteworks.tech">\n<meta name="robots" content="noindex">')
+page = page.replace('<title>Aadhiyon website preview</title>', '<title>Aadhiyon · We follow the product. You see the proof.</title>\n<meta name="aadhiyon-api" content="https://admin.aadhiyon.com">\n<meta name="robots" content="noindex">')
 page = re.sub(r'<meta name="claude:search"[^>]*>\n?', '', page)
 # mascot is named Aadhiyon (user, 21 Dec 2026)
 page = page.replace('Adion, the Aadhiyon elephant mascot', 'Aadhiyon, the elephant mascot').replace('Adion', 'Aadhiyon')

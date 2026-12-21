@@ -21,11 +21,16 @@ services:
       - traefik.http.routers.aadhiyonnext.tls=true
       - traefik.http.routers.aadhiyonnext.tls.certresolver=mytlschallenge
       - traefik.http.routers.aadhiyonnext.service=aadhiyonnext
-      - traefik.http.routers.aadhiyoncom.rule=Host(`aadhiyon.com`) || Host(`www.aadhiyon.com`)
+      - traefik.http.routers.aadhiyoncom.rule=Host(`aadhiyon.com`)
       - traefik.http.routers.aadhiyoncom.entrypoints=web,websecure
       - traefik.http.routers.aadhiyoncom.tls=true
       - traefik.http.routers.aadhiyoncom.tls.certresolver=mytlschallenge
       - traefik.http.routers.aadhiyoncom.service=aadhiyonnext
+      - traefik.http.routers.aadhiyonwww.rule=Host(`www.aadhiyon.com`)
+      - traefik.http.routers.aadhiyonwww.entrypoints=web,websecure
+      - traefik.http.routers.aadhiyonwww.tls=true
+      - traefik.http.routers.aadhiyonwww.tls.certresolver=mytlschallenge
+      - traefik.http.routers.aadhiyonwww.service=aadhiyonnext
       - traefik.http.services.aadhiyonnext.loadbalancer.server.port=80
     networks:
       - n8n_default
