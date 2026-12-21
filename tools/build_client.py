@@ -13,7 +13,7 @@ def section(rid):
 head = s[:s.index('<main id="main">')]
 footer = s[s.index('</main>'):s.index('<script type="module">')]
 home = section('home')
-static = ''.join(section(r) for r in ['about', 'how-we-verify', 'contact', 'legal', 'staff'])
+static = ''.join(section(r) for r in ['how-we-verify', 'contact', 'legal', 'staff'])
 
 # --- home: brand list rendered from the API
 home = re.sub(r'<ul class="brandlist">.*?</ul>', '<ul class="brandlist" data-brandlist aria-busy="true"><li class="small">Loading participating brands…</li></ul>', home, flags=re.S)
@@ -57,6 +57,9 @@ page = page.replace('Phone: <span class="ph" title="Placeholder: to be supplied 
 # company details from the LLP certificate of incorporation (15 Oct 2026)
 page = page.replace('<span class="ph" title="Placeholder: to be supplied before launch">To be added: registered address</span>', 'No. 39, R K Mills, C Colony, Peelamedu, Coimbatore 641004, Tamil Nadu, India')
 page = page.replace('<span class="ph" title="Placeholder: to be supplied before launch">To be added: registered company name</span>', 'Aadhiyon LLP (LLPIN ADD-2837)')
+# About page removed (user, 21 Dec 2026)
+page = page.replace('<a href="/about/">About us</a>', '').replace('<a class="btn" href="/about/">Meet Aadhiyon</a>', '').replace('<a href="/about/">About</a>', '')
+assert '/about/' not in page
 # mascot is named Aadhiyon (user, 21 Dec 2026)
 page = page.replace('Adion, the Aadhiyon elephant mascot', 'Aadhiyon, the elephant mascot').replace('Adion', 'Aadhiyon')
 page += '<script type="module" src="/app.js"></script>\n</body>\n</html>\n'

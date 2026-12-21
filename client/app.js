@@ -20,10 +20,10 @@ async function api(path) {
 }
 
 // ---------- routing
-const STATIC = { '/': 'home', '/about/': 'about', '/how-we-verify/': 'how-we-verify', '/contact/': 'contact', '/legal/': 'legal', '/staff/': 'staff' };
+const STATIC = { '/': 'home', '/how-we-verify/': 'how-we-verify', '/contact/': 'contact', '/legal/': 'legal', '/staff/': 'staff' };
 const TITLES = { home: 'Aadhiyon · We follow the product. You see the proof.', about: 'About Aadhiyon · Closer to the source', 'how-we-verify': 'How we verify · Aadhiyon', contact: 'Contact Aadhiyon', legal: 'Privacy, terms and accessibility · Aadhiyon', staff: 'Staff access · Aadhiyon', notfound: 'Not found · Aadhiyon' };
 // Links from the earlier hash-based preview (#batch-demo-26001 etc.)
-const LEGACY = { home: '/', about: '/about/', 'how-we-verify': '/how-we-verify/', contact: '/contact/', legal: '/legal/', staff: '/staff/', 'brand-1947-origins': '/brands/1947-origins/', 'batch-demo-26001': '/batch/demo-26001/', 'evidence-ev-demo-014': '/evidence/2/' };
+const LEGACY = { home: '/', about: '/', 'how-we-verify': '/how-we-verify/', contact: '/contact/', legal: '/legal/', staff: '/staff/', 'brand-1947-origins': '/brands/1947-origins/', 'batch-demo-26001': '/batch/demo-26001/', 'evidence-ev-demo-014': '/evidence/2/' };
 
 function legacyRedirect() {
   if (location.pathname !== '/' || !location.hash) return false;
@@ -48,12 +48,13 @@ function match(path) {
 let token = 0;
 async function show() {
   legacyRedirect();
+  if (/^\/about\/?$/.test(location.pathname)) history.replaceState(null, '', '/'); // About page removed
   const { route, id } = match(location.pathname);
   const sec = $(`section[data-route="${route}"]`);
   $$('section[data-route]').forEach((s) => { s.hidden = s !== sec; });
   $$('nav.main a').forEach((a) => {
     const h = a.getAttribute('href') || '';
-    const cur = (route === 'about' && h === '/about/') || (route === 'how-we-verify' && h === '/how-we-verify/') ||
+    const cur = (route === 'how-we-verify' && h === '/how-we-verify/') ||
       (['home', 'brand', 'batch', 'evidence'].includes(route) && h === '/#home--brands');
     cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   });
