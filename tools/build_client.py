@@ -51,6 +51,8 @@ page = page.replace('href="/#home--main"', 'href="#main"')
 page = page.replace('src="img/', 'src="/img/').replace('href="img/', 'href="/img/')
 page = page.replace('<title>Aadhiyon website preview</title>', '<title>Aadhiyon · We follow the product. You see the proof.</title>\n<meta name="aadhiyon-api" content="https://aadhiyon-admin.kiteworks.tech">\n<meta name="robots" content="noindex">')
 page = re.sub(r'<meta name="claude:search"[^>]*>\n?', '', page)
+# mascot is named Aadhiyon (user, 21 Dec 2026)
+page = page.replace('Adion, the Aadhiyon elephant mascot', 'Aadhiyon, the elephant mascot').replace('Adion', 'Aadhiyon')
 page += '<script type="module" src="/app.js"></script>\n</body>\n</html>\n'
 
 out = root / 'client'
