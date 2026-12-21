@@ -1,0 +1,28 @@
+services:
+  web:
+    image: nginx:1.27-alpine
+    restart: always
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        set -e;
+        mkdir -p /tmp/src; cd /tmp/src;
+        wget -qO s.tgz https://codeload.github.com/gowthamanvaikunth95-droid/aadhiyon-site/tar.gz/refs/heads/main;
+        tar xzf s.tgz;
+        rm -rf /usr/share/nginx/html/*;
+        cp -r aadhiyon-site-main/client/. /usr/share/nginx/html/;
+        cp aadhiyon-site-main/deploy/nginx-client.conf /etc/nginx/conf.d/default.conf;
+        exec nginx -g 'daemon off;'
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=n8n_default
+      - traefik.http.routers.aadhiyonnext.rule=Host(`aadhiyon-next.kiteworks.tech`)
+      - traefik.http.routers.aadhiyonnext.entrypoints=web,websecure
+      - traefik.http.routers.aadhiyonnext.tls=true
+      - traefik.http.routers.aadhiyonnext.tls.certresolver=mytlschallenge
+      - traefik.http.services.aadhiyonnext.loadbalancer.server.port=80
+    networks:
+      - n8n_default
+networks:
+  n8n_default:
+    external: true
